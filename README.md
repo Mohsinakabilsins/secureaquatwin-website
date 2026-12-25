@@ -11,14 +11,6 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-## Change text, numbers and links
-Everything is in `lib/content.ts`. These are still empty (`null`):
-
-| Setting | What to add |
-|---|---|
-| `links.paper` | the paper PDF, for example `/downloads/paper.pdf` (put the file in `public/downloads`) |
-| `links.demoVideo` | the demo video link |
-| `team.members[].photo` | photos, for example `/images/mohsin.jpg` (put them in `public/images`) |
 
 ## Pages
 - `/` pitch page, `/twin` 3D digital twin, `/research` method, results and limits, `/pitch` 8 slides (arrow keys, buttons or swipe)

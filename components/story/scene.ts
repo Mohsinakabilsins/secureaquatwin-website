@@ -96,7 +96,7 @@ export class StoryScene {
   private monitors() {
     for (const [id, n] of this.d.monitors) {
       const [x, z] = this.d.nodes[n], g = new THREE.Group(), stick = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 1, 8).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: "#d9f3f1" })), head = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 14), new THREE.MeshBasicMaterial({ color: "#7fd6d2" }));
-      stick.scale.y = 62; head.position.y = 66; g.add(stick, head); g.position.set(x, 0, z); this.scene.add(g); this.pins.push({ g, head, node: n, id }); this.tag(id === this.d.first[0] ? `${id}: first alarm` : id, id === this.d.first[0] ? "alarm" : "pin", new THREE.Vector3(x, 86, z), (q) => (q.mon > 0.85 ? 1 : 0));
+      stick.scale.y = 62; head.position.y = 66; const part = (w: number, h: number, dd: number, y: number, c: string, tilt = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.35 })); b.position.y = y; b.rotation.x = tilt; g.add(b); }; part(13, 18, 8, 22, "#f1f6f6"); part(24, 1.6, 15, 48, "#2c6fa8", 0.5); g.add(stick, head); g.position.set(x, 0, z); this.scene.add(g); this.pins.push({ g, head, node: n, id }); this.tag(id === this.d.first[0] ? `${id}: first alarm` : id, id === this.d.first[0] ? "alarm" : "pin", new THREE.Vector3(x, 86, z), (q) => (q.mon > 0.85 ? 1 : 0));
     }
   }
   private candidates() {
@@ -119,7 +119,7 @@ export class StoryScene {
 
   private draw(dt: number) {
     this.p += (this.goal - this.p) * (1 - Math.exp(-dt * 5.5)); this.look[0] += (this.mouse[0] - this.look[0]) * (1 - Math.exp(-dt * 3)); this.look[1] += (this.mouse[1] - this.look[1]) * (1 - Math.exp(-dt * 3));
-    const i = Math.min(chapters.length - 2, Math.floor(this.p)), f = ease(this.p - i), a = chapters[i], b = chapters[i + 1], s = {} as State; (Object.keys(a) as (keyof State)[]).forEach((k) => { s[k] = mix(a[k], b[k], f); });
+    const at = Math.max(0, this.p || 0), i = Math.min(chapters.length - 2, Math.floor(at)), f = ease(at - i), a = chapters[i], b = chapters[i + 1], s = {} as State; (Object.keys(a) as (keyof State)[]).forEach((k) => { s[k] = mix(a[k], b[k], f); });
     const wide = this.W >= 1024, tan = Math.tan((this.cam.fov * Math.PI) / 360), asp = this.W / this.H, dist = Math.max(s.h / (2 * tan) / (wide ? 0.98 : 0.62), s.w / (2 * tan * asp) / (wide ? 0.66 : 0.98)), yaw = ((s.yaw + this.look[0] * 5) * Math.PI) / 180, pitch = ((s.pitch - this.look[1] * 2.5) * Math.PI) / 180, T = new THREE.Vector3(s.tx, 0, s.tz);
     this.cam.position.set(T.x + Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, T.z + Math.cos(yaw) * Math.cos(pitch) * dist); this.cam.lookAt(T);
     const up = this.p < 1.5 ? -0.2 : 0.19; this.cam.setViewOffset(this.W, this.H, wide ? -s.sx * this.W : 0, wide ? (this.p < 0.6 ? -0.05 * this.H : 0) : up * this.H, this.W, this.H); this.cam.updateProjectionMatrix();

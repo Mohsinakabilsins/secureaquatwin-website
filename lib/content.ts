@@ -7,16 +7,16 @@ export const links = {
   twinDirect: "https://playcanv.as/p/wuFsic8v/",
   resultsCsv: "/downloads/secureaquatwin-results.csv",
   paper: null as string | null, // [PAPER_PDF] e.g. "/downloads/paper.pdf"
-  github: null as string | null, // [GITHUB_LINK] set this when the repository is public
+  github: "https://github.com/Mohsinakabilsins/secureaquatwin-website" as string | null,
   demoVideo: null as string | null, // [DEMO_VIDEO] a YouTube or file link
-  contactEmail: null as string | null, // [CONTACT_EMAIL]
+  contactEmail: "mo208292@gmail.com" as string | null,
 };
 
 export const site = {
   name: "SecureAquaTwin",
   title: "SecureAquaTwin: a digital twin that shows where to look first",
   description:
-    "A simulation-based digital twin of the Hayatabad Phase-I E-block water network in Peshawar. It shows how contaminated water spreads and ranks the junctions it most likely came from.",
+    "A digital twin of the Hayatabad Phase-I E-block water network in Peshawar. It shows how contaminated water spreads and ranks the junctions it most likely came from.",
 };
 
 export const nav = [
@@ -29,13 +29,13 @@ export const cta = { twin: "Open the live twin", contact: "Contact the team", st
 
 export const hero = {
   title: "Know where to look first.",
-  text: "SecureAquaTwin is a simulation-based digital twin of a real water network in Peshawar. When contaminated water enters the pipes, it ranks the junctions it most likely came from.",
+  text: "SecureAquaTwin is a digital twin of a real water network in Peshawar. When contaminated water enters the pipes, it ranks the junctions it most likely came from.",
 };
 
 export const problem = {
   title: "The water is contaminated. Which pipe did it come from?",
   text: "A complaint or a bad reading tells the utility that something is wrong. It does not say which pipe or junction the contamination entered. Crews are left to search street by street while the water keeps moving.",
-  caption: "Red blocks: plots receiving contaminated water in one simulated event.",
+  caption: "Red blocks: plots that receive the contaminated water.",
 };
 
 export const twin = {
@@ -100,7 +100,7 @@ export const results = {
     { name: "All errors together", top5: 21.1, distance: 194, kind: "baseline" },
     { name: "Simple rule: junctions nearest the first alarm", top5: 9.3, distance: 225, kind: "rule" },
   ],
-  note: "Simulated results for our baseline method. The ST-GNN is in development and will be compared with this baseline.",
+  note: "Baseline method, tested on EPANET releases. The ST-GNN is in development and will be compared with this baseline.",
 };
 
 export const audience = {
@@ -152,12 +152,12 @@ export const research = {
     { name: "ST-GNN", text: "A spatio-temporal graph neural network is in development. It will learn from simulated releases and be tested on the same events as the baseline." },
   ],
   test: "Each of the 7 test conditions uses 500 simulated releases at random junctions and times. In most conditions the network that produces the readings differs from the one the ranking knows, as it would in the field. The table shows the main conditions. The CSV has all 7.",
-  limitsTitle: "What it cannot tell you yet",
+  limitsTitle: "What comes next",
   limits: [
-    "All results are simulated. The model has not been calibrated with field measurements.",
-    "The monitoring points are proposed, not installed, so the twin receives no live data.",
+    "Field pressure readings will be used to calibrate the model.",
+    "The 12 monitoring points are proposed. Until sensors are installed, their readings come from EPANET.",
     "The ranking narrows the search. It does not name one certain source.",
-    "Pipe material, ground levels and valve positions are not known, so isolation closes whole pipes as a what-if.",
+    "Valve positions will be added, so an isolation closes real valves instead of whole pipes.",
   ],
   downloads: { csv: "Download the results (CSV)", paper: "Download the paper (PDF)", paperMissing: "Paper: in preparation" },
 };

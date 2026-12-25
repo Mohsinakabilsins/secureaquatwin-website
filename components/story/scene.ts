@@ -111,7 +111,11 @@ export class StoryScene {
   to(p: number, jump = false) { this.goal = clamp(p, 0, chapters.length - 1); if (jump || Math.abs(this.goal - this.p) > 2.2) this.p = this.goal; if (this.still) { this.p = Math.round(this.goal); this.draw(0); } }
   point(x: number, y: number) { this.mouse = [x, y]; }
   resize() { const b = this.canvas.getBoundingClientRect(); this.W = Math.max(1, b.width); this.H = Math.max(1, b.height); this.r.setSize(this.W, this.H, false); this.cam.aspect = this.W / this.H; this.draw(0); }
-  run(on: boolean) { this.live = on; cancelAnimationFrame(this.raf); if (on && !this.still) { this.last = performance.now(); const f = (n: number) => { if (!this.live) return; this.draw(Math.min(0.06, (n - this.last) / 1000)); this.last = n; this.raf = requestAnimationFrame(f); }; this.raf = requestAnimationFrame(f); } }
+  run(on: boolean) { this.live = on; cancelAnimationFrame(this.raf); if (on && !this.still) { this.last = performance.now(); const f = (n: number) => { if (!this.live) return; const ms = n - this.last; this.draw(Math.min(0.06, ms / 1000)); this.last = n; this.pace(ms); this.raf = requestAnimationFrame(f); }; this.raf = requestAnimationFrame(f); } }
+
+  /** slower computers: draw fewer pixels until the motion is smooth */
+  private slow = 0; private count = 0;
+  private pace(ms: number) { if (ms > 200) return; this.slow += ms; if (++this.count < 45) return; const avg = this.slow / this.count, q = this.r.getPixelRatio(); this.slow = this.count = 0; if (avg > 24 && q > 0.8) { this.r.setPixelRatio(Math.max(0.8, q * 0.82)); this.r.setSize(this.W, this.H, false); } }
 
   private draw(dt: number) {
     this.p += (this.goal - this.p) * (1 - Math.exp(-dt * 5.5)); this.look[0] += (this.mouse[0] - this.look[0]) * (1 - Math.exp(-dt * 3)); this.look[1] += (this.mouse[1] - this.look[1]) * (1 - Math.exp(-dt * 3));

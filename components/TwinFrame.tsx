@@ -6,7 +6,7 @@ import { cta, links, twin } from "@/lib/content";
 /** Poster first. The 3D app is requested only after the click, and only where the 1100px frame fits. */
 export function TwinFrame({ full = false, panel }: { full?: boolean; panel?: React.ReactNode }) {
   const [on, setOn] = useState(false), [ready, setReady] = useState(false), box = useRef<HTMLDivElement>(null);
-  const size = full ? "min-h-[60svh] twin:h-[calc(100svh-4rem)] twin:min-h-[700px]" : "aspect-[4/3] sm:aspect-video twin:aspect-auto twin:h-[max(700px,80svh)] rounded-lg";
+  const size = full ? "min-h-[60svh] twin:h-[calc(100svh-4rem)] twin:min-h-[520px]" : "aspect-[4/3] sm:aspect-video twin:aspect-auto twin:h-[max(700px,80svh)] rounded-lg";
   return (
     <div>
       <div ref={box} className={`relative w-full overflow-hidden bg-mist ${size}`}>
@@ -17,7 +17,7 @@ export function TwinFrame({ full = false, panel }: { full?: boolean; panel?: Rea
           </>
         ) : (
           <>
-            <Image src="/images/twin-screen.webp" alt="The digital twin during a simulated incident: contaminated streets in red, alarms at the monitoring points and a ranked list of likely sources" fill sizes="(min-width: 1360px) 1200px, 100vw" className="object-cover" priority={full} />
+            <Image src="/images/twin-live.webp" alt="The digital twin during an incident: contaminated streets in red, alarms at the monitoring points and a ranked list of likely sources" fill sizes="(min-width: 1360px) 1200px, 100vw" className="object-cover" priority={full} />
             <div className="absolute inset-0 bg-ink/35" />
             <div className="absolute inset-0 grid place-items-center p-5">
               <button type="button" onClick={() => setOn(true)} className="btn btn-light hidden !min-h-16 !px-9 text-xl twin:inline-flex">{cta.start}</button>

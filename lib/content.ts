@@ -34,8 +34,8 @@ export const hero = {
 
 export const problem = {
   title: "The water is contaminated. Which pipe did it come from?",
-  text: "A complaint or a bad reading tells the utility that something is wrong. It does not say which pipe or junction the contamination entered. Crews are left to search street by street while the water keeps moving.",
-  caption: "Red blocks: plots that receive the contaminated water.",
+  text: "A complaint or a bad reading tells the utility that something is wrong. It does not say which pipe or junction the contamination entered. Crews search street by street while the water keeps moving.",
+  caption: "Red blocks receive the contaminated water.",
 };
 
 export const twin = {
@@ -62,7 +62,8 @@ export const facts = [
 ];
 
 export const how = {
-  title: "From a paper map to a ranked list",
+  title: "Look under the street",
+  intro: "Five steps take us from the utility's pipeline map to a short list of places to check.",
   steps: [
     { title: "Map the network", text: "We traced the utility's pipeline map into GIS: 448 junctions, 508 pipes, 5 tube wells and an overhead tank." },
     { title: "Model the water", text: "EPANET, the standard hydraulic engine, calculates pressure and flow in every pipe through a 24-hour day." },
@@ -70,26 +71,27 @@ export const how = {
     { title: "Read the monitoring points", text: "12 proposed monitoring points record what passes them. The first reading above the limit raises the alarm." },
     { title: "Rank the sources", text: "The readings are compared with what a release at each junction would have produced. The closest matches go to the top of the list." },
   ],
-  note: "One event from our 500-release test. The true source, J007, came third on the list. The results below show how often that happens.",
+  note: "One event from our 500-release test. The true source came third on the list. The results below show how often that happens.",
 };
 
 export const features = {
   title: "What you can do in the twin",
   list: [
-    { name: "Follow a full day", text: "Move through 24 hours of pressure and flow, with the supply sessions marked." },
-    { name: "See contamination spread", text: "Release a contaminant at any junction and see which pipes and plots it reaches." },
-    { name: "Get an alarm", text: "Virtual monitoring points raise an alarm when a reading passes the limit." },
-    { name: "Rank the likely sources", text: "A list of candidate junctions with a probability for each, never a single certain answer." },
-    { name: "Test an isolation", text: "Close pipes as a what-if and compare how many plots are reached." },
-    { name: "Check the event log", text: "Each entry is linked to the one before it by a hash, so a changed entry shows up." },
-    { name: "Run experiments", text: "Repeat batches of simulated releases with chosen model errors and export every run as CSV." },
+    { name: "Follow a full day", text: "Move through 24 hours of pressure and flow, with the supply sessions marked.", image: "/images/screen-day.webp", alt: "The twin at 18:00, pipes coloured by flow speed" },
+    { name: "See contamination spread", text: "Release a contaminant at any junction and see which pipes and plots it reaches.", image: "/images/screen-spread.webp", alt: "Contaminated blocks and pipes in red across E-1 and E-2" },
+    { name: "Get an alarm", text: "Virtual monitoring points raise an alarm when a reading passes the limit.", image: "/images/screen-alarm.webp", alt: "Monitoring point MP-05 raising the first alarm" },
+    { name: "Rank the likely sources", text: "A list of candidate junctions with a probability for each, never a single certain answer.", image: "/images/screen-rank.webp", alt: "Beams mark the most likely source junctions, next to the ranked list" },
+    { name: "Test an isolation", text: "Close pipes as a what-if and compare how many plots are reached.", image: "/images/screen-isolate.webp", alt: "Plots reached with and without closing pipes" },
+    { name: "Check the event log", text: "Each entry is linked to the one before it by a hash, so a changed entry shows up.", image: "/images/screen-log.webp", alt: "The event log with the hash of each entry" },
+    { name: "Run experiments", text: "Repeat batches of releases with chosen model errors and export every run as CSV.", image: "/images/screen-research.webp", alt: "The research panel with its robustness table" },
   ],
-  imageAlt: "Panel from the twin: the five most likely source junctions with their probabilities, and the effect of closing pipes around them.",
-  imageCaption: "The incident panel in the twin, demo incident.",
 };
 
 export const results = {
   title: "Our baseline beats searching near the first alarm",
+  pick: "Choose a test condition",
+  dots: "of every 100 releases have the true source in the top 5",
+  ring: "How far the first candidate typically is from the true source, drawn on the network",
   text: "We released a contaminant 500 times in each of 7 test conditions. One hour after the first alarm, we checked how high the true source stood on the list.",
   colA: "True source in the top 5",
   colB: "Median distance from first candidate to true source",
@@ -106,9 +108,9 @@ export const results = {
 export const audience = {
   title: "Who it is for",
   list: [
-    { name: "Water utilities", text: "Plan where crews should check first, and see what closing a pipe would do before anyone touches it." },
-    { name: "Housing societies", text: "Understand which streets share the same water, and where monitoring points would help most." },
-    { name: "Researchers", text: "A real network, a repeatable test and a baseline to beat, with every run open to export." },
+    { name: "Water utilities", text: "Plan where crews should check first, and see what closing a pipe would do before anyone touches it.", image: "/images/screen-rank.webp", focus: "72% 40%" },
+    { name: "Housing societies", text: "Understand which streets share the same water, and where monitoring points would help most.", image: "/images/screen-alarm.webp", focus: "62% 70%" },
+    { name: "Researchers", text: "A real network, a repeatable test and a baseline to beat, with every run open to export.", image: "/images/screen-research.webp", focus: "100% 45%" },
   ],
 };
 
@@ -143,15 +145,15 @@ export const contact = {
 
 export const research = {
   title: "Method and results",
-  intro: "How the twin works out a likely source, how we tested it, and what it cannot tell you yet.",
+  intro: "How the twin works out a likely source, how we tested it, and what comes next.",
   method: [
     { name: "Network", text: "The E-block pipelines were digitised from the utility's map in GIS and checked for connections: 448 junctions, 508 pipes and 17.1 km of pipe serving 1,136 plots." },
     { name: "Hydraulics", text: "EPANET 2.2 solves pressure, flow and contaminant transport for a 24-hour day with intermittent supply. The same engine runs live inside the 3D twin." },
-    { name: "Readings", text: "12 proposed monitoring points record the simulated concentration, with random sensor error added." },
+    { name: "Readings", text: "12 proposed monitoring points record the concentration from EPANET, with random sensor error added." },
     { name: "Baseline ranking", text: "For every junction we know what each monitoring point would record after a release there. The ranking finds the release that fits the readings best at each junction and turns the fit into a probability." },
-    { name: "ST-GNN", text: "A spatio-temporal graph neural network is in development. It will learn from simulated releases and be tested on the same events as the baseline." },
+    { name: "ST-GNN", text: "A spatio-temporal graph neural network is in development. It will learn from EPANET releases and be tested on the same events as the baseline." },
   ],
-  test: "Each of the 7 test conditions uses 500 simulated releases at random junctions and times. In most conditions the network that produces the readings differs from the one the ranking knows, as it would in the field. The table shows the main conditions. The CSV has all 7.",
+  test: "Each of the 7 test conditions uses 500 EPANET releases at random junctions and times. In most conditions the network that produces the readings differs from the one the ranking knows, as it would in the field. The table shows the main conditions. The CSV has all 7.",
   limitsTitle: "What comes next",
   limits: [
     "Field pressure readings will be used to calibrate the model.",

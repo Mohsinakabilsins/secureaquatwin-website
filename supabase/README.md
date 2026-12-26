@@ -26,8 +26,8 @@ Nobody can change their own role: the rules block it.
 | Table | Read | Write |
 |---|---|---|
 | `staff` | any signed-in user | only your own row, and not the role |
-| `incidents` | any signed-in user | Operator and Analyst |
-| `events` | any signed-in user | any signed-in user, insert only |
+| `incidents` | any signed-in user | new alert: Operator and Analyst; changes: Operator |
+| `events` | any signed-in user | any signed-in user, insert only, under their own account |
 
-The event log has no update or delete rule, so an entry cannot be changed or removed once written. Each entry also carries the
+The event log has no update or delete rule, so no dashboard user can change or remove an entry once written (the project owner still can, inside Supabase). Each entry also carries the
 SHA-256 of itself and the one before it, so the Check the log button finds any change made in the database directly.

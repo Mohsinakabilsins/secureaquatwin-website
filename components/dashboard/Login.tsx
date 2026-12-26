@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/Chrome";
 import netData from "@/lib/network.json";
-import { cloudOn, me, signIn, signUp } from "./cloud";
+import { cloudOn, loadLog, me, postEvent, signIn, signUp } from "./cloud";
 import { append, store, type LogEntry, type Role, type User } from "./lib";
 
 const ROLES: [Role, string][] = [["Operator", "Handles alerts, sends crews, writes reports"], ["Analyst", "Loads sensor readings, sets wells and sensors"], ["Viewer", "Looks at everything, changes nothing"]];
@@ -13,7 +13,7 @@ export default function Login() {
   const router = useRouter(), [name, setName] = useState(""), [role, setRole] = useState<Role>("Operator"), [email, setEmail] = useState(""), [pass, setPass] = useState(""), [mode, setMode] = useState<"in" | "up">("in"), [bad, setBad] = useState<string | null>(null), [busy, setBusy] = useState(false), [said, setSaid] = useState<string | null>(null);
   useEffect(() => { const u = store.get<User | null>("last", null); if (u) { setName(u.name); setRole(u.role); } if (cloudOn) me().then((x) => { if (x) { store.set("user", x); router.replace("/dashboard"); } }).catch(() => {}); }, [router]);
 
-  const after = async (u: User) => { store.set("user", u); store.set("last", u); store.set("log", await append(store.get<LogEntry[]>("log", []), u.name, `Signed in as ${u.role}`)); router.push("/dashboard"); };
+  const after = async (u: User) => { store.set("user", u); store.set("last", u); if (cloudOn) await loadLog().then((l) => postEvent(l, u.name, `Signed in as ${u.role}`, u.id)).catch(() => {}); else store.set("log", await append(store.get<LogEntry[]>("log", []), u.name, `Signed in as ${u.role}`)); router.push("/dashboard"); };
   const go = async (e: React.FormEvent) => {
     e.preventDefault(); setBad(null);
     if (!cloudOn) { const n = name.trim(); if (!n) return setBad("Enter your name. It goes into the event log and the reports."); return after({ name: n, role }); }

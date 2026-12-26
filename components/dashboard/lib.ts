@@ -13,7 +13,7 @@ export type Incident = {
 };
 export type LogEntry = { n: number; when: string; who: string; text: string; prev: string; hash: string };
 export type Role = "Operator" | "Analyst" | "Viewer";
-export type User = { name: string; role: Role };
+export type User = { name: string; role: Role; id?: string };
 
 export const T = 289, K = 12;
 export const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(Math.round(m) % 60).padStart(2, "0")}`;

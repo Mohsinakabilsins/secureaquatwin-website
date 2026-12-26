@@ -80,6 +80,15 @@ $$ begin insert into public.staff (id, name, role) values (new.id, coalesce(new.
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.on_new_user();
 
+-- the row level security policies decide WHICH rows; these grants decide whether the Data API role may touch the table at all
+grant usage on schema public to authenticated;
+grant select, insert, update on public.incidents to authenticated;
+grant select, insert on public.events to authenticated;
+grant usage, select on sequence public.events_n_seq to authenticated;
+grant select, update on public.staff to authenticated;
+grant execute on function public.my_role() to authenticated;
+revoke all on public.incidents, public.events, public.staff from anon;   -- signed-out visitors get nothing
+
 -- the dashboard subscribes to new incidents and events
 alter publication supabase_realtime add table public.incidents;
 alter publication supabase_realtime add table public.events;

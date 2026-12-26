@@ -20,13 +20,15 @@ export function Header() {
   return (
     <header onFocus={() => setAway(false)} className={`fixed inset-x-0 top-0 z-50 bg-paper/[.985] transition-transform duration-300 ${away ? "-translate-y-full" : ""}`}>
       <a href="#content" className="btn btn-main absolute left-2 top-2 z-10 -translate-y-24 focus:translate-y-0">Skip to content</a>
-      <div className="wrap flex h-16 items-center gap-x-7 !pl-5 lg:!pl-20">
+      <div className="wrap flex h-16 items-center gap-x-4 xl:gap-x-7 !pl-5 lg:!pl-20">
         <Link href="/" className="mr-auto flex min-h-12 items-center gap-2.5 text-lg font-bold tracking-tight"><Mark />{site.name}</Link>
-        <nav id="menu" aria-label="Main" className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col bg-paper px-5 pb-5 text-xl shadow-[0_30px_40px_-20px_rgb(20_40_45/.35)] md:static md:flex md:flex-row md:gap-7 md:p-0 md:text-base md:shadow-none`}>
+        <nav id="menu" aria-label="Main" className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col bg-paper px-5 pb-5 text-xl shadow-[0_30px_40px_-20px_rgb(20_40_45/.35)] lg:static lg:flex lg:flex-row lg:gap-3.5 lg:whitespace-nowrap lg:p-0 lg:text-base lg:shadow-none xl:gap-7`}>
           {[...nav, { href: "/#contact", label: "Contact" }].map((n) => <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="flex min-h-12 items-center underline-offset-4 hover:underline">{n.label}</Link>)}
+          <Link href="/login" onClick={() => setOpen(false)} className="flex min-h-12 items-center underline-offset-4 hover:underline xl:hidden">{cta.login}</Link>
         </nav>
-        <Link href="/twin" className="btn btn-main !hidden !min-h-11 !px-5 text-base sm:!inline-flex">{cta.twin}</Link>
-        <button type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)} className="min-h-11 cursor-pointer rounded-lg border-2 border-ink px-4 text-base font-semibold md:hidden">{open ? "Close" : "Menu"}</button>
+        <Link href="/login" className="btn btn-line !hidden !min-h-11 !px-5 text-base xl:!inline-flex">{cta.login}</Link>
+        <Link href="/twin" className="btn btn-main !hidden !min-h-11 !px-5 text-base whitespace-nowrap sm:!inline-flex">{cta.twin}</Link>
+        <button type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)} className="min-h-11 cursor-pointer rounded-lg border-2 border-ink px-4 text-base font-semibold lg:hidden">{open ? "Close" : "Menu"}</button>
       </div>
     </header>
   );

@@ -29,7 +29,7 @@ export const nav = [
   { href: "/pitch", label: "Pitch" },
 ];
 
-export const cta = { twin: "Open the live twin", contact: "Contact the team", start: "Start the 3D twin", newTab: "Open in new tab" };
+export const cta = { twin: "Open the live twin", contact: "Contact the team", start: "Start the 3D twin", newTab: "Open in new tab", login: "PDA login" };
 
 export const hero = {
   title: "Know where to look first.",

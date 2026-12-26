@@ -1,0 +1,61 @@
+"use client";
+import { useState } from "react";
+import { Btn, Spark } from "./Parts";
+import { can, hhmm, K, tested, type Day, type Incident, type Net, type Role, type Visit } from "./lib";
+
+type Top = { node: number; p: number }[];
+export type PanelProps = {
+  net: Net; day: Day | null; t: number; role: Role; inc: Incident | null; readings: Float32Array | null; on: boolean[]; off: string[]; fileName: string | null; busy: string | null; selected: number | null;
+  top: Top; set90: number; sensorDist: (node: number) => [string, number]; aim: number | null; reached: number | null; reachedEnd: number | null; ask: () => void; practice: () => void; release: (n: number) => void; load: (f: File) => void; dates: string[]; date: number; setDate: (i: number) => void; unload: () => void;
+  toggleWell: (w: string) => void; ack: () => void; visit: (n: number, v: Visit) => void; close: (reason: string, note: string) => void; showSpread: (n: number) => void; pick: (n: number | null) => void;
+};
+const Key = ({ a, b }: { a: string; b: string }) => <div><dt className="text-[.9rem] text-slate">{a}</dt><dd className="text-xl font-bold tracking-tight">{b}</dd></div>;
+
+function Junction(p: PanelProps) {
+  const n = p.selected!, node = p.net.nodes[n], k = p.net.monitors.findIndex((m) => m[1] === n), [s, d] = p.sensorDist(n), pr = p.day?.pressure[p.t * p.net.nodes.length + n] ?? 0;
+  return (
+    <section className="border-b border-rule px-5 py-4" aria-label={`Junction ${node[0]}`}><div className="flex items-start justify-between"><h2 className="text-2xl">Junction {node[0]}</h2><button type="button" onClick={() => p.pick(null)} className="-mr-2 -mt-1 min-h-11 cursor-pointer px-2 text-[.95rem] font-semibold underline underline-offset-4">Close</button></div>
+      <dl className="mt-2 grid grid-cols-3 gap-3"><Key a="Pressure" b={pr < 1 ? "No supply" : `${pr.toFixed(1)} m`} /><Key a="Plots served" b={String(node[3])} /><Key a={k >= 0 ? "Sensor" : `From ${s}`} b={k >= 0 ? p.net.monitors[k][0] : `${Math.round(d)} m`} /></dl>
+      {k >= 0 && p.readings && <div className="mt-3"><p className="text-[.9rem] text-slate">Readings today</p><Spark data={p.readings} k={k} now={p.t} limit={1} label={`Readings of ${p.net.monitors[k][0]} today`} /></div>}
+      {!p.inc && can.handle(p.role) && <Btn className="mt-3 w-full" disabled={!!p.busy} onClick={() => p.release(n)}>Practise a release at {node[0]}</Btn>}
+    </section>);
+}
+
+function Normal(p: PanelProps) {
+  const N = p.net.nodes.length, now = p.day ? Array.from(p.day.pressure.subarray(p.t * N, p.t * N + N)).filter((x) => x > 1) : [], working = p.on.filter(Boolean).length;
+  return (
+    <div className="px-5 py-5"><p className="inline-flex items-center gap-2 rounded-full bg-[#dcefeb] px-3 py-1 text-[.95rem] font-semibold text-teal-deep"><i className="size-2.5 rounded-full bg-teal" />No alarm</p>
+      <h1 className="mt-3 text-[2rem]">{p.fileName ? "No reading above the limit so far" : `${working} of ${K} sensors working`}</h1><p className="mt-2 text-base leading-snug text-slate">{p.fileName ? `Showing ${p.fileName}. Press Play to go through the day.` : "Readings come from EPANET until you load your own."}</p>
+      <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-rule py-4"><Key a="Pressure" b={now.length ? `${Math.min(...now).toFixed(0)} to ${Math.max(...now).toFixed(0)} m` : "No supply"} /><Key a="Tank level" b={p.day ? `${p.day.tank[p.t].toFixed(1)} m` : ""} /><Key a="Water used" b={p.day ? `${Math.max(0, p.day.demand[p.t]).toFixed(0)} L/s` : ""} /></dl>
+      <h2 className="mt-5 text-lg tracking-normal">Tube wells</h2><ul>{p.day && Object.entries(p.day.pumps).map(([w, q]) => { const stop = p.off.includes(w); return <li key={w} className="flex min-h-11 items-center gap-3 border-b border-rule text-base"><b className="w-14 font-semibold">{w.slice(3)}</b><span className=" text-slate">{stop ? "Not running" : q[p.t] < 0.1 ? "Waiting" : `${q[p.t].toFixed(1)} L/s`}</span>{can.load(p.role) && <button type="button" disabled={!!p.busy} onClick={() => p.toggleWell(w)} className="ml-auto min-h-11 cursor-pointer font-semibold underline underline-offset-4 disabled:opacity-45">{stop ? "Switch on" : "Switch off"}</button>}</li>; })}</ul>
+      {p.off.length > 1 && <p className="mt-2 text-[.95rem] text-slate">The ranking was tested with one well off at most.</p>}
+      {p.fileName ? <div className="mt-6 space-y-3">{p.dates.length > 1 && <label className="block text-base font-semibold">Day<select value={p.date} onChange={(e) => p.setDate(+e.target.value)} className="mt-1.5 block min-h-11 w-full rounded-lg border-2 border-ink/80 bg-white px-3 font-normal">{p.dates.map((d, i) => <option key={d} value={i}>{d}</option>)}</select></label>}<Btn className="w-full" onClick={p.unload}>Close this file</Btn></div>
+        : p.role === "Viewer" ? <p className="mt-6 text-base">You can look at everything. Operators start and close alerts.</p>
+        : <div className="mt-6 space-y-3">{can.handle(p.role) && <><Btn tone="main" className="min-h-13 w-full text-lg" disabled={!!p.busy} onClick={p.practice}>Start a practice alert</Btn><p className="text-[.95rem] leading-snug text-slate">A hidden release somewhere in the network. Find it with the sensors. You can also click a junction to choose the place.</p></>}
+          <label className={`flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border-2 border-ink/80 px-4 text-[.97rem] font-semibold focus-within:outline-3 focus-within:outline-offset-3 hover:bg-ink hover:text-white ${p.busy ? "pointer-events-none opacity-45" : ""}`}>Load sensor readings (CSV)<input type="file" accept=".csv,text/csv,.txt" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) p.load(f); e.target.value = ""; }} /></label><a href="/downloads/secureaquatwin_dataset_example.csv" download className="link inline-flex min-h-11 items-center text-[.95rem]">Download an example file</a></div>}
+    </div>);
+}
+
+function Alert(p: PanelProps) {
+  const i = p.inc!, [open, setOpen] = useState<number | null>(null), [closing, setClosing] = useState(false), [reason, setReason] = useState("Source confirmed in the field"), [note, setNote] = useState(""), mins = Math.max(0, (p.t - i.ra) * 5), act = can.handle(p.role), late = i.status === "new" && mins >= 15, name = p.net.monitors[i.sensor][0];
+  if (closing) return (
+    <form className="px-5 py-5" onSubmit={(e) => { e.preventDefault(); p.close(reason, note.trim()); }}><h1 className="text-[2rem]">Close this alert</h1><fieldset className="mt-5"><legend className="mb-2 font-semibold">Result</legend>{["Source confirmed in the field", "Source not found", "False alarm"].map((r) => <label key={r} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-rule text-base"><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="size-5 accent-teal" />{r}</label>)}</fieldset><label className="mt-5 block font-semibold">Note for the report<textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={600} className="mt-2 block w-full rounded-lg border-2 border-ink/80 bg-white p-3 text-base font-normal" /></label><div className="mt-5 grid grid-cols-2 gap-3"><Btn onClick={() => setClosing(false)}>Back</Btn><Btn type="submit" tone="main">Close and report</Btn></div></form>);
+  return (
+    <div className="px-5 py-5"><p className="flex flex-wrap items-center gap-2 text-[.95rem] font-semibold"><span className={`rounded-full px-3 py-1 text-white ${i.status === "new" ? "bg-alarm" : "bg-ink"}`}>{late ? "Not acknowledged for 15 min" : i.status === "new" ? "New alert" : "Being handled"}</span>{i.kind === "practice" && <span className="rounded-full border-2 border-ink/70 px-2.5 py-0.5">Practice</span>}</p>
+      <h1 className="mt-3 text-[2rem]">Contamination at {name}</h1><p className="mt-1.5 text-base leading-snug">{i.value.toFixed(1)} mg/L at {hhmm(i.ra * 5)}. {p.t < i.ra ? `The time shown is before the alarm. Move it to ${hhmm(i.ra * 5)} or later.` : mins ? `${mins >= 60 ? `${Math.floor(mins / 60)} h ` : ""}${mins % 60 ? `${mins % 60} min ` : ""}of readings since then.` : "This is the first reading above the limit."}</p>
+      {i.status === "new" && act && <Btn tone="alarm" className="mt-4 min-h-13 w-full text-lg" onClick={p.ack}>Acknowledge</Btn>}
+      <div className="mt-6 flex items-baseline justify-between"><h2 className="text-xl">Check these junctions first</h2></div>
+      {!p.top.length ? <p className="mt-3 min-h-40 text-base text-slate" role="status">{p.t < i.ra ? "" : "Tracing the water back from the sensors. The first time takes a few seconds."}</p> : <>
+        <ol className={`mt-2 transition-opacity ${p.busy === "rank" ? "opacity-55" : ""}`}>{p.top.slice(0, 5).map((q, r) => { const v = i.visits[q.node], [s, d] = p.sensorDist(q.node), is = open === q.node; return (
+          <li key={q.node} className="border-b border-rule"><button type="button" aria-expanded={is} onClick={() => { setOpen(is ? null : q.node); p.pick(null); }} className="grid min-h-13 w-full cursor-pointer grid-cols-[1.9rem_3.6rem_1fr_3.2rem] items-center gap-2.5 text-left"><span className={`grid size-7 place-items-center rounded-full text-[.95rem] font-extrabold ${v === "found" ? "bg-alarm text-white" : v === "sent" ? "bg-ink text-white" : "bg-spill"}`}>{r + 1}</span><b>{p.net.nodes[q.node][0]}</b><span className="h-2.5 overflow-hidden rounded-full bg-fog"><i className="block h-full rounded-full bg-spill" style={{ width: `${Math.max(2, (q.p / p.top[0].p) * 100)}%` }} /></span><span className="text-right font-semibold">{(q.p * 100).toFixed(q.p < 0.1 ? 1 : 0)}%</span></button>
+            {v && !is && <p className="-mt-1 pb-2 pl-[2.55rem] text-[.92rem] text-slate">{v === "sent" ? "Crew sent" : "Source found here"}</p>}
+            {is && <div className="pb-4 pl-[2.55rem]"><p className="text-[.95rem] text-slate">{d < 1 ? `At sensor ${s}.` : `${Math.round(d)} m along the pipe from ${s}.`}{p.net.nodes[q.node][3] ? ` Serves ${p.net.nodes[q.node][3]} plot${p.net.nodes[q.node][3] > 1 ? "s" : ""} directly.` : ""}</p><div className="mt-2.5 flex flex-wrap gap-2">{act && i.status === "ack" && <>{!v && <Btn tone="main" onClick={() => { p.visit(q.node, "sent"); if (i.kind === "practice") setOpen(null); }}>Send crew</Btn>}{i.kind === "file" && v !== "found" && <><Btn onClick={() => p.visit(q.node, "found")}>Source is here</Btn><Btn onClick={() => { p.visit(q.node, "clear"); setOpen(null); }}>Not here</Btn></>}</>}<Btn onClick={() => p.showSpread(q.node)}>Show spread from here</Btn></div>{act && i.status === "new" && <p className="mt-2 text-[.92rem] text-slate">Acknowledge the alert to send a crew.</p>}</div>}</li>); })}</ol>
+        {p.top[0].p < 0.05 && p.t < 288 && <p className="mt-3 text-base font-semibold leading-snug">The list is still wide. Press +30 min to wait for more readings before you send a crew.</p>}
+        <p className="mt-3 text-[.95rem] leading-snug text-slate">{p.set90} junctions hold 90% of the probability. In tests with this much data, the true source was in the first five in {tested(mins)} of 100 cases. More readings sharpen the list.</p></>}
+      {p.aim !== null && p.reached !== null && <section className="mt-5 rounded-lg bg-[#fff1e6] px-4 py-3.5"><h2 className="text-lg tracking-normal">If {p.net.nodes[p.aim][0]} is the source</h2><p className="mt-1 text-base leading-snug"><b className="">{p.reached}</b> plots have received contaminated water by {hhmm(p.t * 5)}{p.reachedEnd !== null && p.reachedEnd > p.reached ? <>, and <b className="">{p.reachedEnd}</b> by midnight if supply runs as planned</> : ""}. Move the time to see it on the map.</p></section>}
+      {act && i.status === "ack" && <Btn className="mt-6 w-full" onClick={() => { setReason(Object.values(i.visits).includes("found") ? "Source confirmed in the field" : "Source not found"); setClosing(true); }}>Close this alert</Btn>}
+      {!act && <p className="mt-6 text-base">Operators acknowledge and close alerts.</p>}
+    </div>);
+}
+
+export function Panel(p: PanelProps) { return <>{p.selected !== null && <Junction {...p} />}{p.inc ? <Alert key={p.inc.id} {...p} /> : <Normal {...p} />}</>; }
